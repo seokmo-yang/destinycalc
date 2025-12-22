@@ -3,353 +3,468 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>종합 수비학 계산기</title>
-    <meta property="og:title" content="나의 5가지 운명 숫자">
-    <meta property="og:description" content="인생여정수, 운명수, 혼의수, 성격수, 완성수 확인하기">
+    <title>심층 수비학 운명 분석</title>
+    <meta property="og:title" content="내 운명 정밀 분석 보고서">
+    <meta property="og:description" content="겉과 속, 그리고 치명적인 단점까지 분석합니다.">
     <style>
+        /* 스타일 정의: 가독성 중심의 모던한 리포트 스타일 */
         :root {
-            --primary-color: #88c0b0;
-            --secondary-color: #6daea0;
-            --accent-color: #e6f7f3;
-            --text-color: #333;
-            --bg-color: #f5f5f5;
+            --primary: #333;
+            --accent: #d9534f; /* 경고/단점 강조색 */
+            --highlight: #f0f7ff;
+            --line: #e0e0e0;
+            --bg: #f9f9f9;
         }
 
         body {
-            font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-            background-color: var(--bg-color);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg);
             margin: 0;
             padding: 20px;
-            box-sizing: border-box;
+            color: #333;
+            line-height: 1.6;
         }
 
         .container {
+            max-width: 600px;
+            margin: 0 auto;
             background: white;
-            padding: 2rem;
+            padding: 30px 20px;
             border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-            width: 100%;
-            max-width: 480px;
-            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
         }
 
-        h1 {
-            color: var(--text-color);
-            font-size: 1.6rem;
-            margin: 0;
-        }
+        h1 { text-align: center; margin-bottom: 5px; font-size: 1.5rem; }
+        .sub-header { text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 30px; }
 
-        .subtitle {
-            font-size: 0.9rem;
-            color: #666;
-            margin-top: 5px;
-            margin-bottom: 2rem;
-        }
-
-        .input-group {
-            text-align: left;
-            margin-bottom: 1rem;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            color: #555;
-            padding-left: 5px;
-        }
-
-        input[type="text"], input[type="date"] {
-            width: 100%;
-            padding: 14px;
-            font-size: 1rem;
-            border: 2px solid #eee;
-            border-radius: 12px;
-            outline: none;
-            box-sizing: border-box;
-            transition: border-color 0.3s;
-            font-family: inherit;
-        }
-
-        input:focus {
-            border-color: var(--primary-color);
-        }
-
-        button {
-            width: 100%;
-            padding: 15px;
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        button:hover {
-            background-color: var(--secondary-color);
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        .result-container {
-            margin-top: 2rem;
-            display: none; /* JS로 제어 */
-        }
-
-        .result-card {
-            background-color: white;
-            border: 1px solid #eee;
+        .input-box {
+            background: #f4f4f4;
+            padding: 20px;
             border-radius: 15px;
-            padding: 15px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+        }
+
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; }
+        input {
+            width: 100%; padding: 12px; margin-bottom: 15px;
+            border: 1px solid #ddd; border-radius: 8px; font-size: 1rem;
+            box-sizing: border-box;
         }
         
-        /* 완성수 강조 스타일 */
-        .result-card.highlight {
-            background-color: var(--accent-color);
-            border-color: var(--primary-color);
+        button {
+            width: 100%; padding: 15px; background: #333; color: white;
+            border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer;
         }
 
-        .card-info {
-            text-align: left;
+        /* 결과 리포트 스타일 */
+        .report-container { display: none; margin-top: 40px; }
+        
+        .report-intro {
+            font-size: 1.1rem; font-weight: 600; line-height: 1.5;
+            margin-bottom: 30px; border-left: 4px solid var(--accent);
+            padding-left: 15px; background: #fff0f0; padding: 15px; border-radius: 0 8px 8px 0;
         }
 
-        .card-title {
-            font-size: 0.85rem;
-            color: #777;
-            margin-bottom: 4px;
+        .divider {
+            border: 0; border-top: 1px dashed #ccc; margin: 30px 0;
         }
 
-        .card-desc {
-            font-size: 0.75rem;
-            color: #aaa;
+        .section-title {
+            font-size: 1.2rem; font-weight: 800; margin-bottom: 5px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        
+        .number-badge {
+            background: #333; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;
         }
 
-        .card-number {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--secondary-color);
-            min-width: 50px;
-            text-align: right;
+        .section-desc { font-size: 0.9rem; color: #777; margin-bottom: 15px; }
+
+        .keyword-box { margin-bottom: 10px; font-weight: 600; color: #555; }
+        
+        ul.report-list { list-style: none; padding: 0; margin: 0; }
+        ul.report-list li {
+            position: relative; padding-left: 15px; margin-bottom: 5px; font-size: 0.95rem;
+        }
+        ul.report-list li::before {
+            content: "•"; position: absolute; left: 0; color: #888;
         }
 
-        .footer-note {
-            margin-top: 30px;
-            font-size: 0.75rem;
-            color: #bbb;
-            border-top: 1px solid #f0f0f0;
-            padding-top: 15px;
+        .box-pros { background: #f0f9ff; padding: 15px; border-radius: 10px; margin-top: 10px; }
+        .box-cons { background: #fff5f5; padding: 15px; border-radius: 10px; margin-top: 10px; }
+        .box-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 5px; display: block; }
+        .pros-title { color: #2c7be5; }
+        .cons-title { color: #d9534f; }
+
+        /* 심층 분석 섹션 */
+        .deep-analysis { background: #fafafa; padding: 20px; border-radius: 15px; border: 1px solid #eee; }
+        .analysis-point { margin-bottom: 25px; }
+        .point-title { font-weight: bold; font-size: 1rem; margin-bottom: 8px; display: block; }
+        .point-desc { font-size: 0.95rem; color: #555; }
+
+        .highlight-text { font-weight: bold; color: #333; background: linear-gradient(to top, #fffd7d 40%, transparent 40%); }
+        
+        .final-summary {
+            background: #333; color: white; padding: 25px; border-radius: 15px; text-align: center;
         }
+        .final-quote { font-size: 1.1rem; font-weight: bold; margin-bottom: 10px; line-height: 1.5; }
+        .final-sub { font-size: 0.85rem; opacity: 0.8; }
+
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>종합 수비학 계산기</h1>
-        <div class="subtitle">이름과 생일로 알아보는 나의 5가지 숫자</div>
+<div class="container">
+    <h1>심층 수비학 분석기</h1>
+    <div class="sub-header">이름과 생일로 보는 당신의 겉과 속, 그리고 그림자</div>
 
-        <div class="input-group">
-            <label for="nameInput">이름</label>
-            <input type="text" id="nameInput" placeholder="예: 우아현">
-        </div>
-
-        <div class="input-group">
-            <label for="birthInput">생년월일</label>
-            <input type="date" id="birthInput">
-        </div>
-
-        <button onclick="calculateAll()">결과 확인하기</button>
-
-        <div class="result-container" id="resultContainer">
-            
-            <div class="result-card">
-                <div class="card-info">
-                    <div class="card-title">🌱 인생여정수 (생년월일)</div>
-                    <div class="card-desc">타고난 재능과 삶의 경로</div>
-                </div>
-                <div class="card-number" id="lifePathNum">-</div>
-            </div>
-
-            <div class="result-card">
-                <div class="card-info">
-                    <div class="card-title">🔮 운명수 (이름 전체)</div>
-                    <div class="card-desc">후천적 성향과 사회적 모습</div>
-                </div>
-                <div class="card-number" id="destinyNum">-</div>
-            </div>
-
-            <div class="result-card">
-                <div class="card-info">
-                    <div class="card-title">👻 혼의수 (모음)</div>
-                    <div class="card-desc">내면의 소망과 가치관</div>
-                </div>
-                <div class="card-number" id="soulNum">-</div>
-            </div>
-
-            <div class="result-card">
-                <div class="card-info">
-                    <div class="card-title">🛡️ 성격수 (자음)</div>
-                    <div class="card-desc">타인에게 비춰지는 인상</div>
-                </div>
-                <div class="card-number" id="personalityNum">-</div>
-            </div>
-
-            <div class="result-card highlight">
-                <div class="card-info">
-                    <div class="card-title">👑 완성수 (여정+운명)</div>
-                    <div class="card-desc">최종적으로 도달할 삶의 목표</div>
-                </div>
-                <div class="card-number" id="completionNum">-</div>
-            </div>
-
-        </div>
-
-        <div class="footer-note">
-            모든 숫자는 1~9 사이의 자연수로 환산됩니다.<br>
-            제공된 수비학 표를 기준으로 계산합니다.
-        </div>
+    <div class="input-box">
+        <label>이름 (한글)</label>
+        <input type="text" id="nameInput" placeholder="예: 박연진" onkeypress="if(event.keyCode==13) runAnalysis()">
+        <label>생년월일</label>
+        <input type="date" id="birthInput">
+        <button onclick="runAnalysis()">분석 결과 보기</button>
     </div>
 
-    <script>
-        // 수비학 매핑 테이블
-        const mappings = {
-            'ㄱ': 1, 'ㄲ': 2, 'ㄴ': 2, 'ㄷ': 3, 'ㄸ': 6, 'ㄹ': 4,
-            'ㅁ': 5, 'ㅂ': 6, 'ㅃ': 12, 'ㅅ': 7, 'ㅆ': 14, 'ㅇ': 8,
-            'ㅈ': 9, 'ㅉ': 18, 'ㅊ': 1, 'ㅋ': 2, 'ㅌ': 3, 'ㅍ': 4, 'ㅎ': 5,
-            'ㅏ': 1, 'ㅑ': 2, 'ㅓ': 3, 'ㅕ': 4, 'ㅗ': 5, 'ㅛ': 6,
-            'ㅜ': 7, 'ㅠ': 8, 'ㅡ': 9, 'ㅣ': 1
-        };
+    <div id="reportArea" class="report-container">
+        <div class="report-intro" id="introText"></div>
 
-        // 복합 모음 분해 로직
-        function getVowelScore(vowel) {
-            const basicMap = mappings[vowel];
-            if (basicMap) return basicMap;
-            const complexVowels = {
-                'ㅐ': 2, 'ㅔ': 4, 'ㅒ': 3, 'ㅖ': 5, 'ㅘ': 6, 'ㅙ': 7,
-                'ㅚ': 6, 'ㅝ': 10, 'ㅞ': 11, 'ㅟ': 8, 'ㅢ': 10
-            };
-            return complexVowels[vowel] || 0;
+        <div class="divider"></div>
+        <div class="section-title">🌱 인생여정수 <span class="number-badge" id="nLife"></span></div>
+        <div class="section-desc">타고난 재능 · 삶의 기본 흐름</div>
+        <div id="lifeContent"></div>
+
+        <div class="divider"></div>
+        <div class="section-title">🔮 운명수 <span class="number-badge" id="nDestiny"></span></div>
+        <div class="section-desc">사회적 성향 · 대외적 모습</div>
+        <div id="destinyContent"></div>
+
+        <div class="divider"></div>
+        <div class="section-title">👻 혼의 수 <span class="number-badge" id="nSoul"></span></div>
+        <div class="section-desc">내면의 욕망 · 진짜 가치관</div>
+        <div id="soulContent"></div>
+
+        <div class="divider"></div>
+        <div class="section-title">🛡️ 성격수 <span class="number-badge" id="nPers"></span></div>
+        <div class="section-desc">타인이 느끼는 첫인상</div>
+        <div id="persContent"></div>
+
+        <div class="divider"></div>
+        <div class="section-title">👑 완성수 <span class="number-badge" id="nComp"></span></div>
+        <div class="section-desc">최종 인생 목표 · 도착지</div>
+        <div id="compContent"></div>
+
+        <div class="divider"></div>
+        <div class="section-title">🔥 핵심 특징 요약</div>
+        <div class="deep-analysis">
+            <div id="coreSummary"></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-title" style="color:#d9534f">⚠️ 치명적인 단점 패턴</div>
+        <div class="section-desc">이것만 조심하면 인생이 풀립니다</div>
+        <div class="deep-analysis" id="weaknessAnalysis"></div>
+
+        <div class="divider"></div>
+        <div class="section-title">💼 진로 & ❤️ 관계</div>
+        <div class="box-pros" style="background:#fff; border:1px solid #eee;">
+            <div class="point-title">💼 잘 맞는 일</div>
+            <ul class="report-list" id="careerList"></ul>
+        </div>
+        <div class="box-pros" style="background:#fff; border:1px solid #eee; margin-top:10px;">
+            <div class="point-title">❤️ 관계 스타일</div>
+            <ul class="report-list" id="loveList"></ul>
+        </div>
+
+        <div class="divider"></div>
+        <div class="final-summary">
+            <div class="final-quote" id="finalQuote"></div>
+            <div class="final-sub">이 문장을 기억하고 중심을 잡으세요.</div>
+        </div>
+        
+        <div class="box-pros" style="margin-top:20px; border:2px solid #333;">
+            <div class="point-title">🔑 현실적 개선 포인트</div>
+            <ul class="report-list" id="solutionList"></ul>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    /* =========================================
+       1. 수비학 데이터베이스 (DB)
+       - 1~9번까지 상세 해석 데이터
+    ========================================= */
+    const NUM_DB = {
+        1: {
+            keyword: "개척, 리더, 자존감, 시작",
+            desc: "누구의 간섭도 받기 싫어하는 독립적인 영혼입니다. 남들이 안 하는 것을 먼저 시작해야 직성이 풀립니다.",
+            pros: ["결단력이 빠름", "새로운 길을 여는 능력", "강한 책임감"],
+            cons: ["고집이 매우 셈", "남의 말을 잘 안 들음", "독단적 행동"],
+            shadow: "인정받지 못하면 분노하거나 숨어버림",
+            weaknessPattern: "혼자 다 짊어지려다 번아웃 옴",
+            love: "리드하는 연애, 존경할 수 있는 사람 선호",
+            career: "사업가, 프리랜서, 기획자, 관리자"
+        },
+        2: {
+            keyword: "관계, 공감, 서포트, 감수성",
+            desc: "혼자보다 둘이 좋을 때 빛이 납니다. 타인의 감정을 기가 막히게 읽어내며 평화를 만드는 중재자입니다.",
+            pros: ["뛰어난 공감 능력", "갈등을 부드럽게 해결", "세심한 배려"],
+            cons: ["거절을 못함", "결정을 남에게 미룸", "감정 기복"],
+            shadow: "착한 아이 콤플렉스, 속으로 병듦",
+            weaknessPattern: "상대 눈치 보느라 내 실속을 다 놓침",
+            love: "대화가 통하는 연애, 정서적 교감 필수",
+            career: "상담가, 비서, 교육, 복지, 예술 보조"
+        },
+        3: {
+            keyword: "표현, 유희, 창의, 아이디어",
+            desc: "영원한 아이 같은 순수함과 끼가 있습니다. 말과 글, 예술로 자신을 표현할 때 가장 행복해합니다.",
+            pros: ["분위기 메이커", "천재적인 순발력", "낙천적 태도"],
+            cons: ["산만하고 마무리가 약함", "가벼워 보임", "충동 소비"],
+            shadow: "외면은 화려하나 내면은 공허함",
+            weaknessPattern: "흥미 잃으면 무책임하게 던져버림",
+            love: "재미있는 연애, 같이 놀 수 있는 친구 같은 사람",
+            career: "연예, 방송, 영업, 강사, 디자인"
+        },
+        4: {
+            keyword: "안정, 질서, 성실, 현실",
+            desc: "돌다리도 두들겨 보고 건너는 신중파입니다. 체계와 규칙을 중요시하며 꾸준함으로 승부합니다.",
+            pros: ["신뢰도 1등", "정확하고 꼼꼼함", "현실적인 해결책"],
+            cons: ["융통성 부족", "변화를 두려워함", "너무 진지함"],
+            shadow: "자신의 틀에 갇혀 남을 답답해함",
+            weaknessPattern: "지나친 완벽주의로 시작조차 못 함",
+            love: "신뢰 바탕의 연애, 천천히 깊어지는 관계",
+            career: "공무원, 회계, 건축, 엔지니어, 법률"
+        },
+        5: {
+            keyword: "자유, 변화, 경험, 다양성",
+            desc: "한곳에 묶여 있으면 시드는 꽃입니다. 새로운 경험과 사람, 모험을 찾아 끊임없이 움직여야 합니다.",
+            pros: ["적응력 최고", "다재다능함", "사람을 끄는 매력"],
+            cons: ["끈기 부족", "책임 회피", "유혹에 약함"],
+            shadow: "자유가 아닌 방종으로 흐를 위험",
+            weaknessPattern: "이거 조금 저거 조금 하다 이도 저도 안 됨",
+            love: "구속 없는 연애, 함께 여행 다니는 파트너",
+            career: "무역, 여행, 마케팅, 유튜버, 영업"
+        },
+        6: {
+            keyword: "책임, 봉사, 가족, 아름다움",
+            desc: "내 사람을 챙기고 돌보는 엄마/아빠 같은 마음입니다. 조화와 아름다움을 추구하며 책임감이 강합니다.",
+            pros: ["희생 정신", "미적 감각", "따뜻한 포용력"],
+            cons: ["오지랖이 넓음", "보상 심리", "잔소리꾼"],
+            shadow: "도와주고 나서 '내가 널 어떻게 키웠는데' 시전",
+            weaknessPattern: "남 문제 해결하느라 내 인생 꼬임",
+            love: "가정적인 연애, 결혼을 전제로 한 만남",
+            career: "교사, 의료, 요식업, 인테리어, 상담"
+        },
+        7: {
+            keyword: "탐구, 지혜, 분석, 신비",
+            desc: "남들이 보지 못하는 본질을 꿰뚫습니다. 혼자만의 시간을 통해 에너지를 얻는 철학자 타입입니다.",
+            pros: ["깊은 통찰력", "전문성", "냉철한 분석"],
+            cons: ["지나친 의심", "냉소적 태도", "사회성 부족"],
+            shadow: "세상과 단절하고 고립됨",
+            weaknessPattern: "생각만 하다가 행동 타이밍 놓침",
+            love: "정신적 교감 중시, 프라이버시 존중 필요",
+            career: "연구원, 작가, IT, 교수, 전문직"
+        },
+        8: {
+            keyword: "권력, 성취, 돈, 통제",
+            desc: "목표를 세우면 반드시 이뤄내는 불도저입니다. 물질적 성공과 사회적 지위를 중요하게 생각합니다.",
+            pros: ["추진력", "조직 관리 능력", "현실적 성과"],
+            cons: ["일 중독", "지배하려는 성향", "물질 만능주의"],
+            shadow: "과정을 무시하고 결과에만 집착",
+            weaknessPattern: "돈과 성공 쫓다가 사람 다 잃음",
+            love: "능력 있는 사람 선호, 화려한 데이트",
+            career: "CEO, 금융, 법조계, 고위 관리직"
+        },
+        9: {
+            keyword: "완성, 휴머니즘, 포용, 이상",
+            desc: "넓은 마음으로 세상을 품는 이상주의자입니다. 물질보다 정신적 가치와 사람들을 돕는 것에 관심이 큽니다.",
+            pros: ["넓은 시야", "봉사 정신", "예술적 영감"],
+            cons: ["현실 감각 부족", "감정 과잉", "미련을 못 버림"],
+            shadow: "현실 도피, 세상 구한다며 집안일은 뒷전",
+            weaknessPattern: "거절 못 하고 퍼주다가 이용당함",
+            love: "운명적 사랑 동경, 정서적 유대감",
+            career: "종교, 복지, 예술가, 환경 운동, 해외 관련"
         }
+    };
 
-        // 숫자를 한 자리(1~9)가 될 때까지 더하는 함수
-        function reduceToSingleDigit(num) {
-            while (num >= 10) {
-                let sum = 0;
-                String(num).split('').forEach(digit => sum += parseInt(digit));
-                num = sum;
-            }
-            return num;
+    /* =========================================
+       2. 계산 로직 (기존과 동일)
+    ========================================= */
+    const mappings = {
+        'ㄱ':1, 'ㄲ':2, 'ㄴ':2, 'ㄷ':3, 'ㄸ':6, 'ㄹ':4, 'ㅁ':5, 'ㅂ':6, 'ㅃ':12,
+        'ㅅ':7, 'ㅆ':14, 'ㅇ':8, 'ㅈ':9, 'ㅉ':18, 'ㅊ':1, 'ㅋ':2, 'ㅌ':3, 'ㅍ':4, 'ㅎ':5,
+        'ㅏ':1, 'ㅑ':2, 'ㅓ':3, 'ㅕ':4, 'ㅗ':5, 'ㅛ':6, 'ㅜ':7, 'ㅠ':8, 'ㅡ':9, 'ㅣ':1
+    };
+
+    function getVowelScore(v) {
+        if(mappings[v]) return mappings[v];
+        const complex = {'ㅐ':2,'ㅔ':4,'ㅒ':3,'ㅖ':5,'ㅘ':6,'ㅙ':7,'ㅚ':6,'ㅝ':10,'ㅞ':11,'ㅟ':8,'ㅢ':10};
+        return complex[v] || 0;
+    }
+
+    function reduceNum(n) {
+        while(n >= 10) {
+            n = String(n).split('').reduce((a,b)=>a+parseInt(b),0);
         }
+        return n;
+    }
 
-        function calculateAll() {
-            const name = document.getElementById('nameInput').value.trim();
-            const birthDate = document.getElementById('birthInput').value;
+    /* =========================================
+       3. 리포트 생성 및 렌더링 함수
+    ========================================= */
+    function runAnalysis() {
+        const name = document.getElementById('nameInput').value.trim();
+        const birth = document.getElementById('birthInput').value;
+        if(!name || !birth) { alert('이름과 생년월일을 모두 입력해주세요.'); return; }
 
-            if (!name) {
-                alert("이름을 입력해주세요.");
-                return;
-            }
-            if (!birthDate) {
-                alert("생년월일을 선택해주세요.");
-                return;
-            }
+        // 1. 숫자 계산
+        // A. 인생여정수
+        let lifeSum = birth.replace(/-/g,'').split('').reduce((a,b)=>a+parseInt(b),0);
+        const nLife = reduceNum(lifeSum);
 
-            // 1. 인생여정수 (생년월일 더하기)
-            // YYYY-MM-DD 형식에서 숫자만 추출
-            const birthDigits = birthDate.replace(/-/g, '');
-            let birthSum = 0;
-            for(let char of birthDigits) {
-                birthSum += parseInt(char);
-            }
-            const lifePathNum = reduceToSingleDigit(birthSum);
+        // B. 이름 수
+        let jaeumSum = 0;
+        let moeumSum = 0;
+        
+        const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+        const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+        const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+        const GA = 44032, HIEUH = 55203;
 
-            // 2,3,4. 이름 관련 수 계산 (자음/모음 분리)
-            let consonantSumTotal = 0; // 자음 합
-            let vowelSumTotal = 0;     // 모음 합
+        for(let i=0; i<name.length; i++){
+            const c = name.charCodeAt(i);
+            if(c >= GA && c <= HIEUH) {
+                const off = c - GA;
+                const cho = CHO[Math.floor(off/588)];
+                let cs = mappings[cho] || 0;
+                // 쌍자음 예외 처리
+                if(cho=='ㄲ') cs=2; else if(cho=='ㄸ') cs=6; else if(cho=='ㅃ') cs=12; else if(cho=='ㅆ') cs=14; else if(cho=='ㅉ') cs=18;
+                jaeumSum += cs;
 
-            const GA = 44032;
-            const HIEUH = 55203;
-            const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-            const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
-            const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+                const jung = JUNG[Math.floor((off%588)/28)];
+                moeumSum += getVowelScore(jung);
 
-            for (let i = 0; i < name.length; i++) {
-                const charCode = name.charCodeAt(i);
-
-                if (charCode >= GA && charCode <= HIEUH) {
-                    const offset = charCode - GA;
-                    const choIdx = Math.floor(offset / 588);
-                    const jungIdx = Math.floor((offset % 588) / 28);
-                    const jongIdx = offset % 28;
-
-                    // 초성 (자음)
-                    let choChar = CHO[choIdx];
-                    let choScore = mappings[choChar] || 0;
-                    if(choChar === 'ㄲ') choScore = 2;
-                    else if(choChar === 'ㄸ') choScore = 6;
-                    else if(choChar === 'ㅃ') choScore = 12;
-                    else if(choChar === 'ㅆ') choScore = 14;
-                    else if(choChar === 'ㅉ') choScore = 18;
-                    consonantSumTotal += choScore;
-
-                    // 중성 (모음)
-                    let jungChar = JUNG[jungIdx];
-                    vowelSumTotal += getVowelScore(jungChar);
-
-                    // 종성 (자음)
-                    if (jongIdx > 0) {
-                        let jongChar = JONG[jongIdx];
-                        let jongScore = mappings[jongChar] || 0;
-                        
-                        // 복합 받침 단순화 (규칙에 없으면 분리된 것 합산)
-                        if (!jongScore) {
-                             // 겹받침 처리: 이미지 규칙에 없으므로 분리해서 합산
-                             // 예: ㄳ -> ㄱ(1)+ㅅ(7)=8
-                            const complexMap = {
-                                'ㄳ':8, 'ㄵ':11, 'ㄶ':7, 'ㄺ':5, 'ㄻ':9, 'ㄼ':10, 'ㄽ':11, 'ㄾ':7, 'ㄿ':8, 'ㅀ':9, 'ㅄ':13, 'ㅆ':14, 'ㄲ':2
-                            };
-                            jongScore = complexMap[jongChar] || 0;
-                        }
-                        consonantSumTotal += jongScore;
-                    }
+                const jongIdx = off % 28;
+                if(jongIdx > 0) {
+                    const jong = JONG[jongIdx];
+                    // 겹받침 단순 합산
+                    const compJ = {'ㄳ':8, 'ㄵ':11, 'ㄶ':7, 'ㄺ':5, 'ㄻ':9, 'ㄼ':10, 'ㄽ':11, 'ㄾ':7, 'ㄿ':8, 'ㅀ':9, 'ㅄ':13, 'ㅆ':14, 'ㄲ':2};
+                    jaeumSum += (compJ[jong] || mappings[jong] || 0);
                 }
             }
-
-            // 결과 도출 (모두 한 자리 수로 축소)
-            const soulNum = reduceToSingleDigit(vowelSumTotal); // 혼의수 (모음)
-            const personalityNum = reduceToSingleDigit(consonantSumTotal); // 성격수 (자음)
-            
-            // 운명수 = 자음총합 + 모음총합을 축소
-            // (주의: 성격수+혼의수를 더해서 줄이는 것과, 전체 합을 줄이는 것은 같음)
-            const destinyNum = reduceToSingleDigit(consonantSumTotal + vowelSumTotal);
-
-            // 5. 완성수 = 인생여정수 + 운명수
-            const completionNum = reduceToSingleDigit(lifePathNum + destinyNum);
-
-            // 화면 표시
-            document.getElementById('lifePathNum').innerText = lifePathNum;
-            document.getElementById('destinyNum').innerText = destinyNum;
-            document.getElementById('soulNum').innerText = soulNum;
-            document.getElementById('personalityNum').innerText = personalityNum;
-            document.getElementById('completionNum').innerText = completionNum;
-
-            document.getElementById('resultContainer').style.display = 'block';
         }
-    </script>
+
+        const nSoul = reduceNum(moeumSum);
+        const nPers = reduceNum(jaeumSum);
+        const nDestiny = reduceNum(jaeumSum + moeumSum);
+        const nComp = reduceNum(nLife + nDestiny);
+
+        // 2. 화면 렌더링 헬퍼
+        const fillSection = (idNum, idContent, num) => {
+            const d = NUM_DB[num];
+            document.getElementById(idNum).innerText = num;
+            document.getElementById(idContent).innerHTML = `
+                <div class="keyword-box">• 키워드: ${d.keyword}</div>
+                <div>${d.desc}</div>
+                <div class="box-pros"><span class="box-title pros-title">✔️ 강점</span>${d.pros.join(', ')}</div>
+                <div class="box-cons"><span class="box-title cons-title">⚠️ 주의</span>${d.cons.join(', ')}</div>
+            `;
+        };
+
+        fillSection('nLife', 'lifeContent', nLife);
+        fillSection('nDestiny', 'destinyContent', nDestiny);
+        fillSection('nSoul', 'soulContent', nSoul);
+        fillSection('nPers', 'persContent', nPers);
+        fillSection('nComp', 'compContent', nComp);
+
+        // 3. 심층 분석 텍스트 생성 (알고리즘)
+        
+        // A. 인트로 멘트 (겉과 속 비교)
+        let introText = "";
+        if(nSoul === nDestiny) {
+            introText = `이번 분은 <span class="highlight-text">겉과 속이 일치하는 투명한 사람</span>입니다. 생각하는 대로 행동하기 때문에 갈등은 적지만, 융통성이 부족할 수 있어요.`;
+        } else if ((nSoul % 2 !== 0 && nDestiny % 2 === 0) || (nSoul % 2 === 0 && nDestiny % 2 !== 0)) {
+            // 홀수(발산) vs 짝수(수렴) 충돌
+            introText = `이번 분은 <span class="highlight-text">겉모습과 속마음의 온도가 꽤 다른 편</span>입니다. 사회적으로는 ${NUM_DB[nDestiny].keyword.split(',')[0]} 성향을 보이지만, 속으로는 ${NUM_DB[nSoul].keyword.split(',')[0]} 욕구가 강해 내적 갈등이 있을 수 있어요.`;
+        } else {
+            introText = `이번 분은 사회적 모습과 내면의 결이 비슷하여 <span class="highlight-text">안정적인 성향</span>을 보여줍니다. 비교적 편안하게 자기 길을 갈 수 있는 타입입니다.`;
+        }
+        document.getElementById('introText').innerHTML = introText;
+
+        // B. 핵심 특징 요약
+        let summaryHTML = `
+            <div class="point-desc">
+                당신은 <strong>${NUM_DB[nLife].keyword.split(',')[0]}</strong>의 재능을 가지고 태어나, 
+                사회에서 <strong>${NUM_DB[nDestiny].keyword.split(',')[0]}</strong> 스타일로 활동합니다. 
+                <br><br>
+                남들이 보는 당신은 <strong>"${NUM_DB[nPers].keyword.split(',')[1]}"</strong> 같지만, 
+                사실 당신이 진짜 원하는 것은 <strong>"${NUM_DB[nSoul].keyword.split(',')[1]}"</strong> 입니다.
+            </div>
+        `;
+        document.getElementById('coreSummary').innerHTML = summaryHTML;
+
+        // C. 치명적인 단점 분석 (각 숫자의 'weaknessPattern'과 'cons' 조합)
+        // 중복 제거를 위해 Set 사용
+        let weaknessList = [];
+        weaknessList.push({src: `인생여정수 ${nLife}`, txt: NUM_DB[nLife].weaknessPattern});
+        weaknessList.push({src: `운명수 ${nDestiny}`, txt: NUM_DB[nDestiny].shadow});
+        if(nSoul !== nLife && nSoul !== nDestiny) {
+            weaknessList.push({src: `혼의수 ${nSoul}`, txt: `속마음이 채워지지 않아 생기는 문제: ${NUM_DB[nSoul].cons[0]}`});
+        }
+        
+        let weakHTML = "";
+        weaknessList.forEach((w, idx) => {
+            weakHTML += `
+                <div class="analysis-point">
+                    <span class="point-title">⚠️ 단점 패턴 ${idx+1} (${w.src} 영향)</span>
+                    <span class="point-desc">${w.txt}</span>
+                </div>
+            `;
+        });
+        
+        // 성격수 2, 6, 9가 있으면 '호구 잡힘' 경고 추가 로직 예시
+        if([2,6,9].includes(nPers) || [2,6,9].includes(nLife)) {
+            weakHTML += `
+                <div class="analysis-point" style="border-top:1px dashed #ddd; padding-top:10px;">
+                    <span class="point-title">💣 관계 주의보</span>
+                    <span class="point-desc">사람을 너무 믿거나 거절하지 못해 상처받는 일이 반복될 수 있습니다. 선을 긋는 연습이 필요합니다.</span>
+                </div>
+            `;
+        }
+        document.getElementById('weaknessAnalysis').innerHTML = weakHTML;
+
+        // D. 진로 및 관계
+        const jobSet = new Set([...NUM_DB[nLife].career.split(', '), ...NUM_DB[nDestiny].career.split(', ')]);
+        const loveSet = new Set([NUM_DB[nSoul].love, NUM_DB[nDestiny].love]);
+        
+        // 배열로 변환 후 랜덤 섞기 대신 앞쪽 5개만
+        let jobHTML = "";
+        Array.from(jobSet).slice(0,5).forEach(j => jobHTML += `<li>${j}</li>`);
+        document.getElementById('careerList').innerHTML = jobHTML;
+
+        let loveHTML = "";
+        Array.from(loveSet).forEach(l => loveHTML += `<li>${l}</li>`);
+        document.getElementById('loveList').innerHTML = loveHTML;
+
+        // E. 최종 한 줄 및 솔루션
+        // 솔루션은 완성수와 약점 기반
+        document.getElementById('finalQuote').innerText = `"${NUM_DB[nLife].keyword.split(',')[0]}의 재능으로 시작해, ${NUM_DB[nComp].keyword.split(',')[0]}의 삶을 완성하라"`;
+        
+        let solHTML = "";
+        solHTML += `<li><strong>단점 극복:</strong> ${NUM_DB[nDestiny].cons[0]} 성향을 경계하세요.</li>`;
+        solHTML += `<li><strong>마음 챙김:</strong> ${NUM_DB[nSoul].keyword.split(',')[0]} 욕구가 무시되지 않게 스스로 보상하세요.</li>`;
+        solHTML += `<li><strong>성장 목표:</strong> ${NUM_DB[nComp].desc}</li>`;
+        document.getElementById('solutionList').innerHTML = solHTML;
+
+
+        // 결과창 표시
+        document.getElementById('reportArea').style.display = 'block';
+        // 스크롤 이동
+        document.getElementById('reportArea').scrollIntoView({behavior: "smooth"});
+    }
+</script>
+
 </body>
 </html>
